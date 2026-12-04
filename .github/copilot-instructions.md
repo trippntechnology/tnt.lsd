@@ -38,7 +38,6 @@ Tests use **NUnit 4.5.1** with the NUnit3TestAdapter. See test projects in `Test
   /TNT.LSD.Objects         - Domain objects (Sprinkler, Valve, Filter, etc.)
   /TNT.LSD.PDFGenerator    - PDF generation for designs
   /TNT.LSD.Settings        - Configuration and settings management
-  /TNT.LSD.Plugins         - Plugin infrastructure
 
 /Plugins            - Extensible plugins (loaded at runtime)
   /TNT.LSD.Background      - Background job handling
