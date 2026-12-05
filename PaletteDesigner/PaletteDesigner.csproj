@@ -42,7 +42,7 @@
 
 	<ItemGroup>
 		<PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.11" />
-		<PackageReference Include="TNT.Commons" Version="2.0.2" />
+		<PackageReference Include="TNT.Commons" Version="2.1.0" />
 		<PackageReference Include="TNT.Reflection" Version="2.0.0" />
 		<PackageReference Include="TNT.ToolStripItemManager" Version="4.0.5" />
 		<PackageReference Include="TNT.Utilities" Version="3.0.0" />

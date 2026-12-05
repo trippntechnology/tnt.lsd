@@ -15,8 +15,8 @@ public static class Global
     {
         try
         {
-            var registrationKey = FileUtil.GetRegistrationKey();
-            if (registrationKey == null)
+            var licenseKey = FileUtil.GetLicenseKey();
+            if (licenseKey == null)
             {
                 //MessageBox.Show(owner, "License key could not be found.", "Missing License Key", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
@@ -27,21 +27,21 @@ public static class Global
 
             if (exeFolder == null) return;
 
-            var sb = new StringBuilder();
-            sb.Append($" /i {registrationKey.ApplicationID}");
-            sb.Append($" /a \"{exePath}\"");
-            sb.Append($" /p {registrationKey.Secret}");
-            sb.Append($" /e {registrationKey.ServiceEndpoint}");
-
-            if (showOnlyIfExists) sb.Append($" /s");
-
             var process = new Process();
 
             process.StartInfo.FileName = Path.Combine(exeFolder, "updater\\tnt.updater.exe");
-            process.StartInfo.Arguments = sb.ToString();
+            process.StartInfo.ArgumentList.Add("/i");
+            process.StartInfo.ArgumentList.Add(licenseKey.ApplicationId.ToString());
+            process.StartInfo.ArgumentList.Add("/a");
+            process.StartInfo.ArgumentList.Add(exePath);
+            process.StartInfo.ArgumentList.Add("/p");
+            process.StartInfo.ArgumentList.Add(licenseKey.ApplicationSecret);
+            process.StartInfo.ArgumentList.Add("/e");
+            process.StartInfo.ArgumentList.Add(licenseKey.ServiceUrl);
+            if (showOnlyIfExists) process.StartInfo.ArgumentList.Add("/s");
 
             Debug.WriteLine("Checking for update ...");
-            Debug.WriteLine($"\tArgs: {process.StartInfo.Arguments}");
+            Debug.WriteLine($"\tArgs: {string.Join(" ", process.StartInfo.ArgumentList)}");
 
             if (!File.Exists(process.StartInfo.FileName))
             {

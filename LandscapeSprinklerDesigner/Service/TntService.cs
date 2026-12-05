@@ -1,6 +1,4 @@
 ﻿using LandscapeSprinklerDesigner.Utils;
-using TNT.Commons;
-using TNT.LSD.Settings;
 using TNT.Reactive;
 using TNT.Services.Client;
 using TNT.Services.Models;
@@ -10,72 +8,49 @@ namespace LandscapeSprinklerDesigner.Service;
 
 public static class TntService
 {
-    private static AuthenticatedClient? _AuthClient = null;
+    private static MutableStateFlow<LicenseeInfoDto?>? _LicenseeInfoFlow = null;
 
-    private static RegistrationKey? RegistrationKey => FileUtil.GetRegistrationKey();
+    private static LicenseKey? LicenseKey => FileUtil.GetLicenseKey();
 
-    private static AuthenticatedClient? AuthClient
+    public static DtoResponse<LicenseeInfoDto>? GetLicenseInfoResponse(LicenseKey? licenseKey = null)
     {
-        get
+        var key = licenseKey ?? LicenseKey;
+        if (key == null) return null;
+
+        try
         {
-            if (_AuthClient == null && RegistrationKey != null)
-            {
-                var baseUri = new Uri(RegistrationKey.ServiceEndpoint);
-                var client = new Client(baseUri);
-
-                var jwtResponse = client.Authorize(RegistrationKey.ApplicationID, RegistrationKey.Secret);
-                if (jwtResponse.IsSuccess)
-                {
-                    _AuthClient = jwtResponse.Data?.Let(data => new AuthenticatedClient(baseUri, jwtResponse.Data));
-                }
-            }
-
-            return _AuthClient;
+            return LicenseKeyHelper.GetLicenseeInfo(key);
+        }
+        catch (Exception ex)
+        {
+            return new DtoResponse<LicenseeInfoDto>(ex);
         }
     }
 
-    public static DtoResponse<LicenseeInfoDto>? GetLicenseInfoResponse()
+    public static void PublishLicenseeInfo(LicenseeInfoDto? licenseeInfo)
     {
-        if (RegistrationKey == null || AuthClient == null) return null;
-        return AuthClient.LicenseeInfo(RegistrationKey.ApplicationID, RegistrationKey.LicenseID);
-    }
-
-    public static LicenseeInfoDto? GetLicenseeInfo()
-    {
-        if (RegistrationKey == null || AuthClient == null) return null;
-
-        var licenseeInfoResponse = AuthClient.LicenseeInfo(RegistrationKey.ApplicationID, RegistrationKey.LicenseID);
-        LicenseeInfoDto? licenseeInfo = null;
-
-        if (licenseeInfoResponse.IsSuccess)
+        if (_LicenseeInfoFlow != null)
         {
-            licenseeInfo = licenseeInfoResponse.Data;
+            _LicenseeInfoFlow.value = licenseeInfo;
         }
-        else
-        {
-            licenseeInfo = FileUtil.GetLicenseeInfo();
-        }
-
-        return licenseeInfoResponse.Data;
     }
 
     public static Flow<LicenseeInfoDto?> GetLicenseeInfoFlow()
     {
-        var licenseeInfo = FileUtil.GetLicenseeInfo();
-        var licenseInfoDtoFlow = new MutableStateFlow<LicenseeInfoDto?>(licenseeInfo);
+        var cachedInfo = FileUtil.GetLicenseeInfo();
+        _LicenseeInfoFlow ??= new MutableStateFlow<LicenseeInfoDto?>(cachedInfo);
+        _LicenseeInfoFlow.value = cachedInfo;
 
         Task.Run(() =>
         {
-            if (RegistrationKey != null && AuthClient != null)
+            var licenseInfoResponse = GetLicenseInfoResponse();
+            if (licenseInfoResponse != null && licenseInfoResponse.IsSuccess && licenseInfoResponse.Data != null)
             {
-                var licenseInfoResponse = AuthClient.LicenseeInfo(RegistrationKey.ApplicationID, RegistrationKey.LicenseID);
-                if (licenseInfoResponse.IsSuccess)
-                {
-                    licenseInfoDtoFlow.value = licenseInfoResponse.Data;
-                }
+                FileUtil.SaveLicenseInfo(licenseInfoResponse.Data);
+                _LicenseeInfoFlow.value = licenseInfoResponse.Data;
             }
         });
 
-        return licenseInfoDtoFlow;
+        return _LicenseeInfoFlow;
     }
 }

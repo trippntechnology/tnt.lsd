@@ -13,9 +13,15 @@
 		/// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
 		protected override void Dispose(bool disposing)
 		{
-			if (disposing && (components != null))
+			if (disposing)
 			{
-				components.Dispose();
+				System.Windows.Forms.Application.Idle -= Application_Idle;
+				_loadCts.Cancel();
+				_loadCts.Dispose();
+				if (components != null)
+				{
+					components.Dispose();
+				}
 			}
 			base.Dispose(disposing);
 		}
@@ -29,6 +35,7 @@
     private void InitializeComponent()
     {
       System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(RegistrationForm));
+      ImportButton = new Button();
       RegisterButton = new Button();
       RegistrationKey = new TNT.LSD.Components.WaterMarkTextBox();
       label1 = new Label();
@@ -41,9 +48,19 @@
       panelDetail.SuspendLayout();
       SuspendLayout();
       // 
+      // ImportButton
+      // 
+      ImportButton.Location = new Point(513, 325);
+      ImportButton.Margin = new Padding(4, 3, 4, 3);
+      ImportButton.Name = "ImportButton";
+      ImportButton.Size = new Size(88, 27);
+      ImportButton.TabIndex = 1;
+      ImportButton.Text = "Import...";
+      ImportButton.UseVisualStyleBackColor = true;
+      ImportButton.Click += ImportButton_Click;
+      // 
       // RegisterButton
       // 
-      RegisterButton.DialogResult = DialogResult.OK;
       RegisterButton.Location = new Point(609, 325);
       RegisterButton.Margin = new Padding(4, 3, 4, 3);
       RegisterButton.Name = "RegisterButton";
@@ -51,6 +68,7 @@
       RegisterButton.TabIndex = 2;
       RegisterButton.Text = "Register";
       RegisterButton.UseVisualStyleBackColor = true;
+      RegisterButton.Click += RegisterButton_Click;
       // 
       // RegistrationKey
       // 
@@ -147,6 +165,7 @@
       Controls.Add(label2);
       Controls.Add(label1);
       Controls.Add(RegistrationKey);
+      Controls.Add(ImportButton);
       Controls.Add(RegisterButton);
       FormBorderStyle = FormBorderStyle.FixedDialog;
       Icon = (Icon)resources.GetObject("$this.Icon");
@@ -164,6 +183,7 @@
     }
 
     #endregion
+    private System.Windows.Forms.Button ImportButton;
     private System.Windows.Forms.Button RegisterButton;
 		private TNT.LSD.Components.WaterMarkTextBox RegistrationKey;
 		private System.Windows.Forms.Label label1;

@@ -1,56 +1,88 @@
 ﻿using System.Text.Json;
 using TNT.Commons;
 using TNT.Cryptography;
-using TNT.LSD.Settings;
+using TNT.Services.Client;
+using TNT.Services.Models;
 using TNT.Services.Models.Dto;
 
 namespace LandscapeSprinklerDesigner.Utils;
 
 internal static class FileUtil
 {
-  private const string REGISTRATION_KEY_FILE = "Registration.key";
-  private const string LICENSE_FILE = "License.txt";
+  private static readonly Lock _fileLock = new();
+  private static readonly string LICENSE_KEY_FILE = Path.Combine(AppContext.BaseDirectory, "License.key");
+  private static readonly string LICENSE_FILE = Path.Combine(AppContext.BaseDirectory, "License.txt");
 
-  private static SymmetricCipher? Cipher = JsonSerializer.Deserialize<CipherAttributes>(Resource.cipher_attributes)?.Let(attrs => new SymmetricCipher(attrs));
+  private static readonly CipherAttributes? CipherAttrs =
+    JsonSerializer.Deserialize<CipherAttributes>(Resource.cipher_attributes);
 
-  public static RegistrationKey? GetRegistrationKey()
+  private static readonly SymmetricCipher? Cipher =
+    CipherAttrs?.Let(attrs => new SymmetricCipher(attrs));
+
+  public static LicenseKey DecryptLicenseKey(string encryptedLicenseKey)
   {
-    if (!File.Exists(REGISTRATION_KEY_FILE) || Cipher == null) return null;
+    if (CipherAttrs == null)
+      throw new InvalidOperationException("Cipher attributes are not configured.");
 
-    var registrationKey = File.ReadAllLines(REGISTRATION_KEY_FILE).ToList();
-    var unformatedRegistrationKey = FormatUtils.RemoveTags(registrationKey);
-
-    return Cipher.Decrypt<RegistrationKey>(unformatedRegistrationKey);
+    return LicenseKeyHelper.Decrypt(encryptedLicenseKey, CipherAttrs);
   }
 
-  public static void SaveRegistrationKey(List<String> registrationKey) => File.WriteAllLines(REGISTRATION_KEY_FILE, registrationKey);
-
-  public static void SaveRegistrationKey(RegistrationKey registrationKey)
+  public static LicenseKey? GetLicenseKey()
   {
-    if (Cipher == null) return;
+    lock (_fileLock)
+    {
+      if (!File.Exists(LICENSE_KEY_FILE)) return null;
 
-    var registrationKeyJson = JsonSerializer.Serialize(registrationKey);
-    var encryptedRegistrationKey = Cipher.Encrypt(registrationKeyJson);
-    File.WriteAllLines(REGISTRATION_KEY_FILE, FormatUtils.FormatWithTags(encryptedRegistrationKey));
+      try
+      {
+        return DecryptLicenseKey(File.ReadAllText(LICENSE_KEY_FILE));
+      }
+      catch
+      {
+        return null;
+      }
+    }
+  }
+
+  public static void SaveLicenseKey(string encryptedLicenseKey)
+  {
+    lock (_fileLock)
+    {
+      File.WriteAllText(LICENSE_KEY_FILE, encryptedLicenseKey.Trim());
+    }
   }
 
   public static LicenseeInfoDto? GetLicenseeInfo()
   {
-    if (!File.Exists(LICENSE_FILE) || Cipher == null) return null;
-
-    using (var stream = new FileStream(LICENSE_FILE, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
-    using (var reader = new StreamReader(stream))
+    lock (_fileLock)
     {
+      if (!File.Exists(LICENSE_FILE) || Cipher == null) return null;
+
+      try
+      {
+        using var stream = new FileStream(LICENSE_FILE, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        using var reader = new StreamReader(stream);
         var licenseJson = reader.ReadToEnd();
         return Cipher.Decrypt<LicenseeInfoDto>(licenseJson);
+      }
+      catch
+      {
+        return null;
+      }
     }
   }
 
   public static void SaveLicenseInfo(LicenseeInfoDto licenseInfo)
   {
     if (Cipher == null) return;
-    File.WriteAllText(LICENSE_FILE, Cipher.Encrypt(licenseInfo));
+    lock (_fileLock)
+    {
+      File.WriteAllText(LICENSE_FILE, Cipher.Encrypt(licenseInfo));
+    }
   }
 
-  public static bool HasValidLicense() => DateTime.Now < FileUtil.GetLicenseeInfo()?.ValidUntil.DateTime;
+  public static bool IsLicenseValid(LicenseeInfoDto? licenseeInfo) =>
+    licenseeInfo != null && DateTimeOffset.UtcNow < licenseeInfo.ValidUntil;
+
+  public static bool HasValidLicense() => IsLicenseValid(GetLicenseeInfo());
 }

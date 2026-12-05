@@ -198,7 +198,7 @@ public partial class Main : Form
     private bool IsLicensed(bool allowMessageBox = true)
     {
         var licenseeInfo = FileUtil.GetLicenseeInfo();
-        bool? isLicensed = licenseeInfo != null ? DateTime.Now < licenseeInfo.ValidUntil.DateTime : null;
+        bool? isLicensed = licenseeInfo != null ? FileUtil.IsLicenseValid(licenseeInfo) : null;
 
         if (allowMessageBox)
         {
@@ -288,13 +288,32 @@ public partial class Main : Form
 
         TntService.GetLicenseeInfoFlow().collect(licenseeInfo =>
         {
-            licenseeInfo?.Also(info => FileUtil.SaveLicenseInfo(info));
-            var isLicensed = licenseeInfo?.ValidUntil.DateTime.Let(validDateTime => DateTime.Now < validDateTime) ?? false;
+            if (IsDisposed || !IsHandleCreated) return;
 
-            _menuGroupManager.OfType<ILicensed>().ToList().ForEach(licensedMenuEvent =>
+            void UpdateLicensedState()
             {
-                licensedMenuEvent.OnLicensedChanged(isLicensed);
-            });
+                if (IsDisposed) return;
+                var isLicensed = FileUtil.IsLicenseValid(licenseeInfo);
+
+                _menuGroupManager.OfType<ILicensed>().ToList().ForEach(licensedMenuEvent =>
+                {
+                    licensedMenuEvent.OnLicensedChanged(isLicensed);
+                });
+            }
+
+            if (InvokeRequired)
+            {
+                try
+                {
+                    BeginInvoke(UpdateLicensedState);
+                }
+                catch (ObjectDisposedException) { }
+                catch (InvalidOperationException) { }
+            }
+            else
+            {
+                UpdateLicensedState();
+            }
         });
     }
 

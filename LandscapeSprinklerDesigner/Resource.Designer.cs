@@ -70,7 +70,7 @@ namespace LandscapeSprinklerDesigner {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {&quot;Key&quot;:{&quot;EncodedValue&quot;:&quot;Jzk9veqSO9ZhYte\u002B2C8erHTrSJNg0Wh0BqRtcJBxRtQ=&quot;},&quot;IV&quot;:{&quot;Value&quot;:&quot;DD7J27KHMiEDUnJD&quot;}}.
+        ///   Looks up a localized string similar to {&quot;Key&quot;:{&quot;EncodedValue&quot;:&quot;lxXLf7xI9EMnzEtzVNxWtlC0gO9dOTu24KfSLIo7pec=&quot;},&quot;IV&quot;:{&quot;Value&quot;:&quot;tALhQ7klyB8uA6Zw&quot;}}.
         /// </summary>
         internal static string cipher_attributes {
             get {
@@ -84,15 +84,6 @@ namespace LandscapeSprinklerDesigner {
         internal static string Company {
             get {
                 return ResourceManager.GetString("Company", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to soHZhf9TKM5LtL9Qoew08y0JiQRMKrLp5M3L/kkd7iU=.
-        /// </summary>
-        internal static string key {
-            get {
-                return ResourceManager.GetString("key", resourceCulture);
             }
         }
         
@@ -687,15 +678,6 @@ namespace LandscapeSprinklerDesigner {
         internal static string menu_undo_tooltip {
             get {
                 return ResourceManager.GetString("menu_undo_tooltip", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to License.
-        /// </summary>
-        internal static string registry_license {
-            get {
-                return ResourceManager.GetString("registry_license", resourceCulture);
             }
         }
         
