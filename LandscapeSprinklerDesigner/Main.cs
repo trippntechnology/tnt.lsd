@@ -104,6 +104,8 @@ public partial class Main : Form
             toolStripContainer1.TopToolStripPanel.Controls.Add(ts);
             x += ts.PreferredSize.Width + 4;
         }
+
+        ToolStripClickThrough.Enable(MenuStrip1, ToolStrip1, pluginToolStrip, ToolStrip2, ToolStrip3, toolStrip4);
     }
 
     private void SetupMenuGroupManager()
@@ -115,6 +117,8 @@ public partial class Main : Form
                 Logger.Info($"Menu item group clicked: {toolStripItemGroup.GetType().Name}");
 
                 if (toolStripItemGroup is ILicensed && !IsLicensed()) return;
+
+                TntService.TrackFeatureUsed(toolStripItemGroup.GetType().Name, "Menu");
 
                 if (toolStripItemGroup is MenuEvent menuEvent)
                 {
@@ -259,6 +263,18 @@ public partial class Main : Form
 
         if (toolStripItem == null) return;
 
+        if (p != null)
+        {
+            TntService.TrackFeatureUsed(
+                toolStripItem.Text ?? p.Text,
+                "Plugin",
+                new Dictionary<string, string>
+                {
+                    ["pluginType"] = p.GetType().FullName ?? p.GetType().Name,
+                    ["licensed"] = isLicensed.ToString()
+                });
+        }
+
         p?.Execute(this, toolStripItem, new ApplicationData(CAD, this.DockPanel), hasLicense: isLicensed);
 
         CAD.Repaint(0);
@@ -285,6 +301,8 @@ public partial class Main : Form
 
         SetupDrawingGroupManager();
         SetupMenuGroupManager();
+
+        TntService.TrackApplicationStart();
 
         TntService.GetLicenseeInfoFlow().collect(licenseeInfo =>
         {

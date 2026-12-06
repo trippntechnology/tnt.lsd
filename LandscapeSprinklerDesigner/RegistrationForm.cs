@@ -88,6 +88,7 @@ public partial class RegistrationForm : Form
       _loadCts.Cancel();
       FileUtil.SaveLicenseKey(encryptedText);
       FileUtil.SaveLicenseInfo(licenseeInfo);
+      TntService.ResetAuthClient();
       TntService.PublishLicenseeInfo(licenseeInfo);
       SetLicenseDetails(licenseeInfo);
 
