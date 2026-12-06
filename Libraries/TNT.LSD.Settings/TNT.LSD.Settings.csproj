@@ -8,8 +8,8 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="tnt.reflection" Version="2.0.0" />
-		<PackageReference Include="TNT.Utilities" Version="3.0.0" />
+		<PackageReference Include="tnt.reflection" Version="3.0.0" />
+		<PackageReference Include="TNT.Utilities" Version="4.0.0" />
 	</ItemGroup>
 
 	<ItemGroup>

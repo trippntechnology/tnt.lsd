@@ -8,10 +8,10 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="itext" Version="9.7.0" />
-		<PackageReference Include="itext.bouncy-castle-adapter" Version="9.7.0" />
+		<PackageReference Include="itext" Version="9.8.1.1" />
+		<PackageReference Include="itext.bouncy-castle-adapter" Version="9.8.1.1" />
 		<PackageReference Include="TNT.Commons" Version="2.1.0" />
-		<PackageReference Include="TNT.Utilities" Version="3.0.0" />
+		<PackageReference Include="TNT.Utilities" Version="4.0.0" />
 	</ItemGroup>
 
 	<ItemGroup>

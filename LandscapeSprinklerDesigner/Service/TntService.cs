@@ -142,15 +142,20 @@ public static class TntService
                 var licenseKey = LicenseKey;
                 if (licenseKey == null) return;
 
-                var authClient = GetAuthenticatedClient(licenseKey);
-                if (authClient == null) return;
-
                 metadata["appVersion"] = Global.getVersion();
 
                 var dto = new AnalyticDto(eventType, licenseKey.ApplicationId, licenseKey.LicenseeId)
                 {
                     Metadata = metadata
                 };
+
+                var authClient = GetAuthenticatedClient(licenseKey);
+                if (authClient == null)
+                {
+                    new AnalyticQueue(licenseKey.ApplicationId).Enqueue(dto);
+                    return;
+                }
+
                 var response = authClient.AddAnalytic(dto);
                 if (!response.IsSuccess)
                 {
