@@ -4,10 +4,10 @@
 ; Uncomment to include external file
 ;#include "defines.iss"
 
-#define RELEASE_PATH "..\LandscapeSprinklerDesigner\bin\Release\net9.0-windows"
+#define RELEASE_PATH "..\LandscapeSprinklerDesigner\bin\Release\net10.0-windows"
 #define EXE_NAME "LandscapeSprinklerDesigner.exe"
 #define PROGRAM_PATH AddBackslash(RELEASE_PATH) + EXE_NAME
-#define MY_PROGRAM "..\LandscapeSprinklerDesigner\bin\Release\net9.0-windows\LandscapeSprinklerDesigner.exe"
+#define MY_PROGRAM "..\LandscapeSprinklerDesigner\bin\Release\net10.0-windows\LandscapeSprinklerDesigner.exe"
 #define MY_VERSION GetVersionNumbersString(PROGRAM_PATH)
 #define MY_COMPANY GetStringFileInfo(MY_PROGRAM, COMPANY_NAME)
 #define MY_COPYRIGHT GetStringFileInfo(MY_PROGRAM, LEGAL_COPYRIGHT)

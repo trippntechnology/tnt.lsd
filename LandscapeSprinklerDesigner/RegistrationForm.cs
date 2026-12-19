@@ -3,6 +3,7 @@ using LandscapeSprinklerDesigner.Utils;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using TNT.Services.Models;
 using TNT.Services.Models.Dto;
 
 namespace LandscapeSprinklerDesigner;
@@ -66,14 +67,26 @@ public partial class RegistrationForm : Form
     {
       var encryptedText = RegistrationKey.Text.Trim();
       var licenseKey = FileUtil.DecryptLicenseKey(encryptedText);
-      var response = await Task.Run(() => TntService.GetLicenseInfoResponse(licenseKey));
+      var response = await Task.Run(() => TntService.RegisterLicenseResponse(licenseKey));
       if (IsDisposed) return;
 
       if (response == null || !response.IsSuccess || response.Data == null)
       {
-        var errorMsg = !string.IsNullOrWhiteSpace(response?.Message)
-          ? response.Message
-          : "Unable to retrieve license information from the server.";
+        var errorMsg = response?.ErrorCode switch
+        {
+          ErrorCode.LicenseAlreadyRegistered =>
+            "A license can only be used to register the application once." +
+            $"{Environment.NewLine}{Environment.NewLine}" +
+            "If you believe this is an error, please contact Tripp'n Technology.",
+          ErrorCode.LicenseExpired => "This license has expired.",
+          ErrorCode.LicenseeNotFound => "The license could not be found.",
+          ErrorCode.ApplicationNotFound => "The application could not be found.",
+          ErrorCode.Unauthorized => "Authorization failed. Please verify your license key is valid.",
+          ErrorCode.InvalidRequest => "The registration request was invalid.",
+          _ => !string.IsNullOrWhiteSpace(response?.Message)
+            ? response.Message
+            : "Unable to retrieve license information from the server."
+        };
         MessageBox.Show(this, errorMsg, "Registration Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
         return;
       }

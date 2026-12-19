@@ -320,7 +320,7 @@
     <value>Resources\splash.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
   <data name="cipher_attributes" xml:space="preserve">
-    <value>{"Key":{"EncodedValue":"lxXLf7xI9EMnzEtzVNxWtlC0gO9dOTu24KfSLIo7pec="},"IV":{"Value":"tALhQ7klyB8uA6Zw"}}</value>
+    <value>{"Key":{"EncodedValue":"6AT9A4Qn+R4mOepDeYSGh3F8OkLYqUkfcc8tFAGXGKk="},"IV":{"Value":"rL1Mv8e4zbUuNh87"}}</value>
   </data>
   <data name="menu_info" xml:space="preserve">
     <value>Info</value>

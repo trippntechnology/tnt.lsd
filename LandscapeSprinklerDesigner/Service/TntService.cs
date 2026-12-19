@@ -78,6 +78,21 @@ public static class TntService
         }
     }
 
+    public static DtoResponse<LicenseeInfoDto>? RegisterLicenseResponse(LicenseKey? licenseKey = null)
+    {
+        var key = licenseKey ?? LicenseKey;
+        if (key == null) return null;
+
+        try
+        {
+            return LicenseKeyHelper.RegisterLicense(key);
+        }
+        catch (Exception ex)
+        {
+            return new DtoResponse<LicenseeInfoDto>(ex);
+        }
+    }
+
     public static void PublishLicenseeInfo(LicenseeInfoDto? licenseeInfo)
     {
         if (_LicenseeInfoFlow != null)
